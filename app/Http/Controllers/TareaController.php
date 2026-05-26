@@ -7,12 +7,29 @@ use Illuminate\Http\Request;
 
 class TareaController extends Controller
 {
-    public function index()
-    {
-        $tareas = Tarea::orderBy('created_at', 'desc')->get();
+    public function index(Request $request)
+{
+    // Leer los parametros de busqueda
+    $busqueda = $request->input('busqueda');
+    $estado = $request->input('estado');
 
-        return view('tareas.index', compact('tareas'));
-    }
+    // Consulta
+    $tareas = Tarea::query()
+
+        ->when($busqueda, function ($query, $busqueda) {
+            $query->where('titulo', 'LIKE', '%' . $busqueda . '%')
+                  ->orWhere('descripcion', 'LIKE', '%' . $busqueda . '%');
+        })
+
+        ->when($estado, function ($query, $estado) {
+            $query->where('estado', $estado);
+        })
+
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    return view('tareas.index', compact('tareas', 'busqueda', 'estado'));
+}
 
     public function create()
     {
